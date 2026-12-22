@@ -1,0 +1,10 @@
+export function requireElement<T extends Element = HTMLElement>(
+  selector: string,
+  root: ParentNode = document,
+): T {
+  const element = root.querySelector<T>(selector);
+  if (!element) {
+    throw new Error(`Не знайдено елемент: ${selector}`);
+  }
+  return element;
+}
