@@ -1,3 +1,4 @@
+import { isSortKey } from './guards.js';
 const collator = new Intl.Collator('uk-UA');
 export function normalize(text) {
     return String(text ?? '').trim().toLocaleLowerCase('uk-UA');
@@ -38,7 +39,10 @@ const COMPARATORS = {
     'date-desc': compareByDateDesc,
 };
 export function getComparator(sortKey) {
-    return COMPARATORS[sortKey] ?? compareByTitle;
+    if (sortKey !== undefined && isSortKey(sortKey)) {
+        return COMPARATORS[sortKey];
+    }
+    return compareByTitle;
 }
 export function applyFilters(items, state) {
     return filterByCategory(filterByQuery(items, state.q ?? ''), state.category)

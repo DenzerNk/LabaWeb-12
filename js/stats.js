@@ -1,4 +1,5 @@
 import { formatPrice } from './format.js';
+import { isRodCategory } from './guards.js';
 const avgFormatter = new Intl.NumberFormat('uk-UA', {
     maximumFractionDigits: 0,
 });
@@ -6,6 +7,7 @@ const CATEGORY_LABELS = {
     starter: 'Початкові',
     pro: 'Професійні',
     special: 'Спеціальні',
+    mythic: 'Міфічні',
 };
 function createStatRow(termText, valueText) {
     const row = document.createElement('div');
@@ -31,7 +33,7 @@ export function renderStats(stats, byCategory, container) {
         createStatRow('Максимальна ціна', maxText),
     ];
     const categoryRows = Object.entries(byCategory ?? {}).map(([catKey, count]) => {
-        const label = CATEGORY_LABELS[catKey] ?? catKey;
+        const label = isRodCategory(catKey) ? CATEGORY_LABELS[catKey] : catKey;
         return createStatRow(`Категорія «${label}»`, String(count));
     });
     container.replaceChildren(...summaryRows, ...categoryRows);

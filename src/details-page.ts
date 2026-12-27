@@ -2,7 +2,7 @@ import { RODS } from './data.js';
 import { requireElement } from './dom.js';
 import { renderNotFound, renderRodDetails } from './details.js';
 import { initFeedbackForm } from './feedback.js';
-const detailsContainer = requireElement('#details-container');
+const detailsContainer = requireElement('#details-container', HTMLElement);
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
 const rod = id ? RODS.find((entry) => entry.id === id) : null;

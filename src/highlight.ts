@@ -1,24 +1,23 @@
 import { normalize } from './collection.js';
 export type HighlightSegment = string | HTMLElement;
 export function createHighlightedText(
-  text: unknown,
-  query: unknown,
+  text: string,
+  query: string,
 ): HighlightSegment[] {
-  const sourceText = String(text ?? '');
   const needle = normalize(query);
   if (needle === '') {
-    return [sourceText];
+    return [text];
   }
-  const lowerText = sourceText.toLocaleLowerCase('uk-UA');
+  const lowerText = text.toLocaleLowerCase('uk-UA');
   const index = lowerText.indexOf(needle);
   if (index === -1) {
-    return [sourceText];
+    return [text];
   }
   const mark = document.createElement('mark');
-  mark.textContent = sourceText.slice(index, index + needle.length);
+  mark.textContent = text.slice(index, index + needle.length);
   return [
-    sourceText.slice(0, index),
+    text.slice(0, index),
     mark,
-    sourceText.slice(index + needle.length),
+    text.slice(index + needle.length),
   ];
 }

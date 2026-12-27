@@ -1,7 +1,22 @@
-import type { RodCategory } from './types/rod.js';
+import type { RodItem } from './types/rod.js';
 import { RODS } from './data.js';
 import { bindFormValidation } from './form-validation.js';
 import { fillForm, formDataToItem } from './form-data.js';
+import { isRodCategory } from './guards.js';
+function rodToFormValues(item: RodItem): Record<string, string | boolean> {
+  return {
+    id: item.id,
+    title: item.title,
+    category: item.category,
+    price: String(item.price),
+    addedAt: item.addedAt,
+    description: item.description,
+    fullDescription: item.fullDescription ?? '',
+    inStock: item.inStock,
+    image: item.image,
+    imageAlt: item.imageAlt,
+  };
+}
 const params = new URLSearchParams(window.location.search);
 const targetId = params.get('id');
 const currentItem = RODS.find((rod) => rod.id === targetId) ?? null;
@@ -39,7 +54,8 @@ if (!currentItem) {
   }
   if (form instanceof HTMLFormElement) {
     const activeForm = form;
-    fillForm(activeForm, currentItem as unknown as Partial<Record<string, unknown>>);
+    const initialValues = rodToFormValues(currentItem);
+    fillForm(activeForm, initialValues);
     bindFormValidation(activeForm, {
       summaryEl,
       getContext: () => {
@@ -52,12 +68,12 @@ if (!currentItem) {
           items: RODS,
           currentId: currentItem.id,
           today: new Date().toISOString().slice(0, 10),
-          category: (categoryValue || undefined) as RodCategory | undefined,
+          category: isRodCategory(categoryValue) ? categoryValue : undefined,
         };
       },
       onReset: (event) => {
         event.preventDefault();
-        fillForm(activeForm, currentItem as unknown as Partial<Record<string, unknown>>);
+        fillForm(activeForm, initialValues);
       },
       onValidSubmit: (formData) => {
         const updatedItem = formDataToItem(formData, currentItem.id);

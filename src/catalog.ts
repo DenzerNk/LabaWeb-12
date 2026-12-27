@@ -1,5 +1,6 @@
 import type { RodCategory, RodItem } from './types/rod.js';
 import { createCard } from './card.js';
+import { isCategoryFilter } from './guards.js';
 export type CatalogCategoryFilter = RodCategory | 'all';
 export interface EmptyStateOptions {
   showReset?: boolean;
@@ -11,7 +12,7 @@ export interface RenderCatalogOptions {
   totalCount?: number | null;
   onReset?: (() => void) | null;
 }
-const CATEGORY_TITLES: Record<string, string> = {
+const CATEGORY_TITLES: Record<CatalogCategoryFilter, string> = {
   all: 'Усі',
   starter: 'Початкові',
   pro: 'Професійні',
@@ -53,15 +54,18 @@ export function renderCatalog(
     totalCount = null,
     onReset = null,
   } = options;
-  if (!Array.isArray(items) || items.length === 0) {
+
+  if (items.length === 0) {
     if (totalCount === 0) {
       container.replaceChildren(
         createEmptyState('У каталозі наразі немає жодної позиції.', { showReset: false }),
       );
       return 0;
     }
-    const cleanQuery = String(query ?? '').trim();
-    const categoryLabel = CATEGORY_TITLES[category] ?? category;
+    const cleanQuery = query.trim();
+    const categoryLabel = isCategoryFilter(category)
+      ? CATEGORY_TITLES[category]
+      : category;
     const message = cleanQuery
       ? `За запитом «${cleanQuery}» у категорії «${categoryLabel}» нічого не знайдено.`
       : `У категорії «${categoryLabel}» позицій не знайдено.`;
@@ -70,9 +74,7 @@ export function renderCatalog(
     );
     return 0;
   }
-  const elements = items
-    .map((item) => createCard(item, template, query))
-    .filter((element): element is HTMLElement => element !== null);
+  const elements = items.map((item) => createCard(item, template, query));
   container.replaceChildren(...elements);
   return elements.length;
 }

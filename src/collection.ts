@@ -1,5 +1,6 @@
 import type { RodCategory, RodItem } from './types/rod.js';
 import type { SortKey } from './types/filter-state.js';
+import { isSortKey } from './guards.js';
 const collator = new Intl.Collator('uk-UA');
 export interface FilterQueryState {
   q?: string;
@@ -49,14 +50,17 @@ export function compareByDateDesc(a: RodItem, b: RodItem): number {
   return String(b.addedAt).localeCompare(String(a.addedAt));
 }
 type Comparator = (a: RodItem, b: RodItem) => number;
-const COMPARATORS: Partial<Record<SortKey, Comparator>> = {
+const COMPARATORS: Record<SortKey, Comparator> = {
   'title-asc': compareByTitle,
   'price-asc': compareByPriceAsc,
   'price-desc': compareByPriceDesc,
   'date-desc': compareByDateDesc,
 };
 export function getComparator(sortKey: SortKey | string | undefined): Comparator {
-  return COMPARATORS[sortKey as SortKey] ?? compareByTitle;
+  if (sortKey !== undefined && isSortKey(sortKey)) {
+    return COMPARATORS[sortKey];
+  }
+  return compareByTitle;
 }
 export function applyFilters(items: readonly RodItem[], state: FilterQueryState): RodItem[] {
   return filterByCategory(filterByQuery(items, state.q ?? ''), state.category)

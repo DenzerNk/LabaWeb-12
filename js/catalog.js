@@ -1,4 +1,5 @@
 import { createCard } from './card.js';
+import { isCategoryFilter } from './guards.js';
 const CATEGORY_TITLES = {
     all: 'Усі',
     starter: 'Початкові',
@@ -28,22 +29,22 @@ export function createEmptyState(message = 'Позицій каталогу не
 }
 export function renderCatalog(items, container, template, options = {}) {
     const { query = '', category = 'all', totalCount = null, onReset = null, } = options;
-    if (!Array.isArray(items) || items.length === 0) {
+    if (items.length === 0) {
         if (totalCount === 0) {
             container.replaceChildren(createEmptyState('У каталозі наразі немає жодної позиції.', { showReset: false }));
             return 0;
         }
-        const cleanQuery = String(query ?? '').trim();
-        const categoryLabel = CATEGORY_TITLES[category] ?? category;
+        const cleanQuery = query.trim();
+        const categoryLabel = isCategoryFilter(category)
+            ? CATEGORY_TITLES[category]
+            : category;
         const message = cleanQuery
             ? `За запитом «${cleanQuery}» у категорії «${categoryLabel}» нічого не знайдено.`
             : `У категорії «${categoryLabel}» позицій не знайдено.`;
         container.replaceChildren(createEmptyState(message, { showReset: true, onReset }));
         return 0;
     }
-    const elements = items
-        .map((item) => createCard(item, template, query))
-        .filter((element) => element !== null);
+    const elements = items.map((item) => createCard(item, template, query));
     container.replaceChildren(...elements);
     return elements.length;
 }

@@ -1,4 +1,8 @@
 import { pluralize } from './format.js';
+export const CARD_ACTIONS = ['favorite', 'toggle-description'];
+export function isCardAction(value) {
+    return CARD_ACTIONS.some((action) => action === value);
+}
 const FAVORITE_FORMS = {
     one: 'вудка',
     few: 'вудки',
@@ -6,7 +10,7 @@ const FAVORITE_FORMS = {
     other: 'вудок',
 };
 export function formatFavoritesCounter(count) {
-    const n = Number(count) || 0;
+    const n = Number.isFinite(count) ? Math.trunc(count) : 0;
     return `У вибраному ${n} ${pluralize(n, FAVORITE_FORMS)}`;
 }
 export function updateFavoritesCounter(counterElement, container) {
@@ -24,9 +28,13 @@ function toggleDescription(button, card) {
     const isExpanded = button.getAttribute('aria-expanded') === 'true';
     const nextExpanded = !isExpanded;
     const controlsId = button.getAttribute('aria-controls');
-    const panel = controlsId
-        ? card.querySelector(`#${CSS.escape(controlsId)}`)
-        : null;
+    let panel = null;
+    if (controlsId) {
+        const candidate = card.querySelector(`#${CSS.escape(controlsId)}`);
+        if (candidate instanceof HTMLElement) {
+            panel = candidate;
+        }
+    }
     button.setAttribute('aria-expanded', String(nextExpanded));
     button.textContent = nextExpanded ? 'Сховати опис' : 'Показати опис';
     if (panel) {
@@ -37,25 +45,35 @@ export function createCatalogClickHandler(counterElement) {
     return function handleCatalogClick(event) {
         const target = event.target;
         const currentTarget = event.currentTarget;
-        if (!(target instanceof Element) || !(currentTarget instanceof Element)) {
+        if (!(target instanceof Element) || !(currentTarget instanceof HTMLElement)) {
             return;
         }
-        const button = target.closest('[data-action]');
-        if (!button || !currentTarget.contains(button)) {
+        const actionEl = target.closest('[data-action]');
+        if (!(actionEl instanceof HTMLButtonElement) || !currentTarget.contains(actionEl)) {
             return;
         }
-        const card = button.closest('.rod-card');
-        if (!card) {
+        const card = actionEl.closest('.rod-card');
+        if (!(card instanceof HTMLElement)) {
             return;
         }
-        if (button.dataset.action === 'favorite') {
-            toggleFavorite(button);
-            if (counterElement) {
-                updateFavoritesCounter(counterElement, currentTarget);
+        const action = actionEl.dataset.action;
+        if (!isCardAction(action)) {
+            return;
+        }
+        switch (action) {
+            case 'favorite':
+                toggleFavorite(actionEl);
+                if (counterElement) {
+                    updateFavoritesCounter(counterElement, currentTarget);
+                }
+                break;
+            case 'toggle-description':
+                toggleDescription(actionEl, card);
+                break;
+            default: {
+                const unreachable = action;
+                throw new Error(`Невідома дія ${String(unreachable)}`);
             }
-        }
-        else if (button.dataset.action === 'toggle-description') {
-            toggleDescription(button, card);
         }
     };
 }
